@@ -3,169 +3,109 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F5EFE6">
-  <!-- 폰 홈 화면에 추가했을 때 앱처럼 보이게 -->
+  <!-- 검색 엔진에 나오지 않게 (주소를 아는 사람만 들어와요) -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FFF6E5">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="나옴">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>나:옴 — 우리 집 현관 로그</title>
+  <title>나:옴 – 우리 집 현관 로그</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- 상단 바 -->
+  <!-- 체험 모드(?demo=1)에서만 보이는 띠: 보고 싶은 파트를 골라요 -->
+  <div class="demo-bar demo-only">
+    <span class="demo-tag">체험 모드</span>
+    <nav class="demo-parts" id="demoParts" aria-label="체험할 파트 고르기">
+      <button type="button" data-part="door">🚪 현관</button>
+      <button type="button" data-part="log">📼 기록</button>
+      <button type="button" data-part="memo">✏️ 메모</button>
+      <button type="button" data-part="parent">🌻 부모 화면</button>
+      <button type="button" data-part="kids">🙋‍♀️🙋‍♂️ 남매 화면</button>
+    </nav>
+  </div>
+
   <header class="topbar">
-    <div class="logo" aria-label="나옴">
-      <span>나</span><span class="colon" aria-hidden="true"><i></i><i></i></span><span>옴</span>
-    </div>
-    <!-- 가족 폰: 메모 · 기록 · 설정 -->
+    <div class="logo" aria-label="나옴"><span>나</span><i class="colon" aria-hidden="true"></i><span>옴</span></div>
     <nav class="tabs phone-only" aria-label="화면 이동">
       <button class="tab kid-only" data-view="memo"><span class="tab-ico">✏️</span>메모</button>
-      <button class="tab" data-view="log"><span class="tab-ico">🗓️</span>기록</button>
+      <button class="tab" data-view="log"><span class="tab-ico">📼</span>기록</button>
       <button class="tab" data-view="settings"><span class="tab-ico">⚙️</span>설정</button>
     </nav>
-    <button class="me-chip phone-only" data-view="settings" title="내 계정·설정">
-      <b id="meName">나</b>
-    </button>
-    <!-- 현관 아이패드: 현관 화면만, 설정은 작은 버튼으로 -->
-    <span class="door-badge door-only">🚪 현관 기기</span>
-    <button class="me-chip door-gear door-only" data-view="settings" title="현관 기기 설정">⚙️ 설정</button>
+    <button class="gear door-only" data-view="settings" aria-label="현관 기기 설정">⚙️</button>
   </header>
 
   <main>
-    <!-- ===================== 1. 현관 ===================== -->
+    <!-- ===================== 현관 (아이패드) ===================== -->
     <section id="view-door" class="view">
-      <div class="door-layout">
-        <div class="stage-wrap door-only">
-          <div id="stage" class="stage"></div>
-
-          <div id="camMsg" class="cam-msg">카메라를 켜는 중…</div>
-
-          <!-- 몸짓이 인식되면 크게 보여 주는 화면 -->
-          <div id="doorFlash" class="door-flash" hidden></div>
-
-          <!-- 누가 했는지 헷갈릴 때만 뜨는 선택창 -->
-          <div id="whoPicker" class="who" hidden>
-            <p id="whoTitle">누구예요?</p>
-            <div id="whoBtns" class="who-btns"></div>
-            <small>5초 뒤에는 '가족'으로 기록돼요</small>
-          </div>
-
-          <div id="guestCover" class="guest-cover" hidden>
-            <span>🙈</span>
-            <b>손님 모드</b>
-            <small>카메라와 녹화를 잠깐 쉬고 있어요</small>
-          </div>
+      <div class="stage-wrap">
+        <div id="stage" class="stage"></div>
+        <!-- 카메라 위에 가민·지홍 지금 상태 한 줄 -->
+        <div id="doorStatus" class="door-status"></div>
+        <div id="camMsg" class="cam-msg">카메라를 켜는 중…</div>
+        <div id="doorFlash" class="door-flash" hidden></div>
+        <div id="guestCover" class="guest-cover" hidden>
+          <span>🙈</span><b>손님 모드</b><small>카메라와 녹화를 잠깐 쉬고 있어요</small>
         </div>
-
-        <aside class="door-side">
-          <div class="card">
-            <h3>지금 우리 집</h3>
-            <ul id="statusList" class="status-list"></ul>
+        <div class="door-tools">
+          <div class="demo-keys demo-only" id="demoKeys">
+            <button type="button" data-demo="palm" title="지홍 손 흔들기">👋</button>
+            <button type="button" data-demo="v" title="가민 V 흔들기">✌️</button>
+            <button type="button" data-demo="fist" title="가민 주먹">👊</button>
           </div>
-
-          <div class="card">
-            <h3>최근 메모</h3>
-            <ul id="doorMemoList" class="memo-list compact"></ul>
-          </div>
-
-          <div class="card guide door-only">
-            <h3>현관 몸짓</h3>
-            <ul class="gesture-list">
-              <li class="g out">
-                <span class="g-ico">👋</span>
-                <div><b>손 흔들기</b><small>나옴 · 외출</small></div>
-                <button type="button" class="kbd" data-demo="out" title="눌러서 시연">1</button>
-              </li>
-              <li class="g home">
-                <span class="g-ico">✌️</span>
-                <div><b>V 흔들기</b><small>나 옴 · 귀가</small></div>
-                <button type="button" class="kbd" data-demo="home" title="눌러서 시연">2</button>
-              </li>
-              <li class="g gym">
-                <span class="g-ico">👊</span>
-                <div><b>주먹 내밀기 (1초)</b><small>운동 다녀올게</small></div>
-                <button type="button" class="kbd" data-demo="gym" title="눌러서 시연">3</button>
-              </li>
-            </ul>
-            <p class="hint">시연할 때는 키보드 1·2·3이나 숫자 버튼을 눌러도 기록돼요.</p>
-          </div>
-
-          <label class="switch door-only">
-            <input type="checkbox" id="guestToggle">
-            <span class="track"><span class="thumb"></span></span>
-            <span>손님 모드 (카메라 잠깐 끄기)</span>
-          </label>
-        </aside>
+          <button type="button" id="guestBtn" class="pill-btn">🙈 손님 모드</button>
+        </div>
       </div>
+      <p class="door-hint">👋 지홍 · ✌️ 가민 · 👊 가민 운동 <small>흔들 때마다 외출 ↔ 귀가가 알아서 바뀌어요</small></p>
     </section>
 
-    <!-- ===================== 2. 메모 ===================== -->
+    <!-- ===================== 메모 (가민·지홍) ===================== -->
     <section id="view-memo" class="view">
-      <div class="two-col">
-        <form id="memoForm" class="card memo-form">
-          <h2>메모 남기기</h2>
-          <p class="sub">밖에서 남기면 가족에게 알림이 가고, 현관 화면에도 떠요.</p>
+      <div class="card quick-card">
+        <h2>한 번에 보내기</h2>
+        <div id="quickGrid" class="quick-grid"></div>
 
-          <div class="chips" id="memoKinds" role="tablist">
-            <button type="button" class="chip active" data-kind="visit">🏠 친구 방문</button>
-            <button type="button" class="chip" data-kind="eta">🌙 귀가 예정</button>
-            <button type="button" class="chip" data-kind="where">📍 지금 어디</button>
-            <button type="button" class="chip" data-kind="free">✏️ 자유</button>
-          </div>
-
-          <div class="kind-field" data-for="visit">
-            <label>친구 <input type="number" id="visitCount" min="1" max="20" value="1"> 명</label>
-            <label>언제쯤 <input type="time" id="visitTime"></label>
-          </div>
-          <div class="kind-field" data-for="eta" hidden>
-            <label><input type="time" id="etaTime"> 귀가 예정</label>
-          </div>
-          <div class="kind-field" data-for="where" hidden>
-            <input type="text" id="whereText" placeholder="2차하러 00포차 가는 중" maxlength="60">
-          </div>
-
-          <textarea id="memoText" rows="3" maxlength="200" placeholder="덧붙일 말 (선택)"></textarea>
-
-          <div class="attach-row">
-            <!-- 바로 카메라가 열려요 (사진 / 5초 영상) -->
-            <button type="button" class="attach-btn cam" id="camBtn">📷 카메라로 찍기</button>
-            <label class="attach-btn">
-              🖼️ 앨범에서
-              <input type="file" id="memoMedia" accept="image/*,video/*" hidden>
-            </label>
-            <button type="button" class="attach-btn" id="locBtn">📍 지금 위치 한 번</button>
-          </div>
-          <div id="attachPreview" class="attach-preview"></div>
-
-          <div class="preview-box">
-            <small>이렇게 보내져요</small>
-            <p id="memoPreview"></p>
-          </div>
-          <button type="submit" class="btn-primary">보내기</button>
-          <p class="hint">위치는 계속 공유되지 않아요. 보낸 그 순간의 위치 하나만 남아요.</p>
-        </form>
-
-        <div class="card">
-          <h2>최근 메모</h2>
-          <ul id="memoList" class="memo-list"></ul>
+        <!-- 친구 와 있어요 → 몇 명? -->
+        <div id="subVisit" class="quick-sub" hidden>
+          <b>몇 명이에요?</b>
+          <div class="chip-row" id="visitChips"></div>
         </div>
+        <!-- 귀가 시간 → 터치로 시간 고르기 -->
+        <div id="subEta" class="quick-sub" hidden>
+          <b>몇 시쯤 와요?</b>
+          <div class="chip-row" id="etaChips"></div>
+          <div class="eta-pick">
+            <input type="time" id="etaTime" aria-label="귀가 시간">
+            <button type="button" id="etaSend" class="btn-primary small">이 시간으로 보내기</button>
+          </div>
+        </div>
+
+        <form id="freeForm" class="free-row">
+          <input id="freeText" maxlength="80" placeholder="직접 쓰기…" autocomplete="off">
+          <button type="submit" class="btn-primary">보내기</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>받은 메모</h2>
+        <ul id="memoList" class="memo-list big"></ul>
+        <button type="button" id="moreMemos" class="btn-ghost small" hidden>지난 메모 더 보기</button>
       </div>
     </section>
 
-    <!-- ===================== 3. 기록 ===================== -->
+    <!-- ===================== 기록 ===================== -->
     <section id="view-log" class="view">
       <p id="syncWarn" class="sync-warn" hidden></p>
-      <!-- 폰에서 현관 기기의 소식을 한눈에 -->
-      <div class="card status-card">
-        <h3>지금 우리 집</h3>
-        <ul id="logStatusList" class="status-list row"></ul>
-      </div>
-      <div class="two-col log-cols">
+      <ul id="logStatus" class="status-row"></ul>
+
+      <div class="log-cols">
         <div class="card day-card">
           <div class="nav-head">
             <button type="button" id="dayPrev" class="icon-btn" aria-label="이전 날">‹</button>
@@ -173,11 +113,10 @@
             <button type="button" id="dayNext" class="icon-btn" aria-label="다음 날">›</button>
           </div>
 
-          <div class="section-head">
-            <h3>현관 브이로그</h3>
-            <button type="button" id="playDay" class="btn-ghost small">▶ 하루 이어보기</button>
+          <div class="day-actions">
+            <button type="button" id="playDay" class="btn-primary">▶ 하루 모아보기</button>
+            <button type="button" id="saveDay" class="btn-ghost">⬇ 저장</button>
           </div>
-          <div id="clipGrid" class="clip-grid"></div>
 
           <div id="dayPlayer" class="day-player" hidden>
             <video id="dayPlayerVideo" playsinline muted></video>
@@ -187,16 +126,19 @@
             </div>
           </div>
 
-          <!-- 메모는 나·오빠끼리만 (부모님 화면에는 안 보여요) -->
+          <div id="clipGrid" class="clip-grid"></div>
+          <button type="button" id="undoBtn" class="link-btn kid-only" hidden></button>
+
+          <!-- 메모는 가민·지홍끼리만 (부모님 화면에는 안 보여요) -->
           <div class="kid-only">
             <h3>그날의 메모</h3>
-            <ul id="dayMemoList" class="memo-list compact"></ul>
+            <ul id="dayMemoList" class="memo-list"></ul>
           </div>
 
           <h3>하루 코멘트</h3>
           <ul id="commentList" class="comment-list"></ul>
-          <form id="commentForm" class="comment-form">
-            <input id="commentInput" maxlength="100" placeholder="오늘 현관 한 줄 평">
+          <form id="commentForm" class="free-row">
+            <input id="commentInput" maxlength="100" placeholder="오늘 현관 한 줄 평" autocomplete="off">
             <button type="submit" class="btn-primary">남기기</button>
           </form>
         </div>
@@ -207,155 +149,150 @@
             <h2 id="monTitle"></h2>
             <button type="button" id="monNext" class="icon-btn" aria-label="다음 달">›</button>
           </div>
-          <div class="cal-week">
-            <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
-          </div>
+          <div class="cal-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
           <div id="calGrid" class="cal-grid"></div>
           <div class="legend">
-            <span><i class="dot out"></i>외출</span>
-            <span><i class="dot home"></i>귀가</span>
-            <span><i class="dot gym"></i>운동</span>
+            <span><i class="dot out"></i>외출</span><span><i class="dot home"></i>귀가</span><span><i class="dot gym"></i>운동</span>
           </div>
+          <button type="button" id="saveMonth" class="btn-ghost wide">⬇ 이번 달 한 영상으로 받기</button>
         </div>
       </div>
     </section>
 
-    <!-- ===================== 4. 설정 =====================
-         kid-only    : 나·오빠만      parent-only : 엄마·아빠만
-         phone-only  : 가족 폰에서만  door-only   : 현관 기기에서만
-         cloud-only  : 구글 로그인 모드  demo-only : 체험 모드(Firebase 없이) -->
+    <!-- ===================== 설정 (한 줄 목록) =====================
+         kid-only 가민·지홍 · parent-only 엄마·아빠 · phone-only 폰 · door-only 현관
+         cloud-only 구글 로그인 · demo-only 체험 모드 · local-only 이 기기에만 -->
     <section id="view-settings" class="view">
-      <div class="settings-grid">
-        <div class="card">
-          <h2>내 계정</h2>
-          <div class="account cloud-only">
-            <span id="accountWho"></span>
-            <small id="accountEmail"></small>
-            <button type="button" id="signOutBtn" class="btn-ghost small">로그아웃</button>
+      <ul class="set-list">
+        <li class="set-row">
+          <span class="set-ico" id="accountIco">👤</span>
+          <div class="set-txt"><b id="accountWho"></b><small id="accountEmail"></small></div>
+          <button type="button" id="signOutBtn" class="btn-ghost small cloud-only">로그아웃</button>
+          <select id="setUser" class="local-only" aria-label="이 기기를 쓰는 사람"></select>
+        </li>
+
+        <li class="set-row door-only">
+          <span class="set-ico">🚪</span>
+          <div class="set-txt"><b>현관 기기</b><small>👋 지홍 · ✌️ 가민 · 👊 가민 운동</small></div>
+          <button type="button" class="btn-primary small" data-view="door">현관 화면으로</button>
+        </li>
+
+        <li class="set-row kid-only not-demo">
+          <span class="set-ico">📱</span>
+          <div class="set-txt"><b>이 기기 용도</b></div>
+          <div class="seg" id="modeSeg">
+            <button type="button" data-mode="phone">폰</button>
+            <button type="button" data-mode="door">현관</button>
           </div>
-          <button type="button" class="btn-primary door-only back-door" data-view="door">🚪 현관 화면으로 돌아가기</button>
-          <label class="field demo-only phone-only">
-            <span>이 폰을 쓰는 사람 (체험 모드)</span>
-            <select id="setUser"></select>
-          </label>
-          <div class="field kid-only">
-            <span>기기 용도</span>
-            <label class="radio"><input type="radio" name="mode" value="door"> 🚪 현관 기기 (아이패드) · 카메라로 몸짓 인식</label>
-            <label class="radio"><input type="radio" name="mode" value="phone"> 📱 가족 폰 · 메모 · 기록 · 알림</label>
-          </div>
-          <button type="button" id="notifBtn" class="btn-ghost phone-only">🔔 앱 안 알림 허용하기</button>
-        </div>
+        </li>
 
-        <div class="card">
-          <h2>가족 공유</h2>
-          <p id="connStatus" class="conn off">연결 상태 확인 중…</p>
-          <p class="hint cloud-only">우리 가족 구글 계정 4개만 들어올 수 있어요. 나·오빠는 모든 기능을, 엄마·아빠는 기록 보기와 귀가 알림을 써요.</p>
-        </div>
+        <li class="set-row parent-only">
+          <span class="set-ico">🏡</span>
+          <div class="set-txt"><b>귀가 알림</b><small>아이들이 집에 오면 알려 줘요 (기본은 꺼짐)</small></div>
+          <label class="switch"><input type="checkbox" id="homeAlert"><span class="track"><span class="thumb"></span></span></label>
+        </li>
 
-        <div class="card parent-only phone-only">
-          <h2>귀가 알림</h2>
-          <label class="switch big">
-            <input type="checkbox" id="homeAlert">
-            <span class="track"><span class="thumb"></span></span>
-            <span>아이들이 집에 들어오면 알림 받기</span>
-          </label>
-          <p class="hint">베트남은 한국보다 2시간 느려요. 밤중 알림이 잠을 깨우지 않도록 기본은 꺼져 있어요. 켜 두면 귀가할 때만 알림이 와요.</p>
-        </div>
-
-        <div class="card phone-only">
-          <h2>폰 푸시 알림</h2>
-          <p id="pushStatus" class="conn off">확인 중…</p>
-          <div id="pushHow" hidden>
-            <ol class="steps">
-              <li>폰에 <b>ntfy</b> 앱을 설치해요 (App Store · Google Play, 무료).</li>
-              <li>앱에서 <b>＋ (Subscribe to topic)</b>를 눌러요.</li>
-              <li>아래 토픽 이름을 그대로 넣고 구독해요.</li>
-            </ol>
-            <div class="topic-row">
-              <code id="myTopic"></code>
-              <button type="button" id="copyTopic" class="btn-ghost small">복사</button>
+        <li class="set-row phone-only">
+          <span class="set-ico">🔔</span>
+          <div class="set-txt">
+            <b>폰 푸시 (ntfy)</b><small id="pushStatus">확인 중…</small>
+            <div id="pushHow" class="push-how" hidden>
+              <div class="topic-row"><code id="myTopic"></code><button type="button" id="copyTopic" class="btn-ghost small">복사</button></div>
+              <details><summary>처음 설정하는 법</summary>
+                <ol class="steps">
+                  <li>폰에 <b>ntfy</b> 앱을 설치해요 (무료).</li>
+                  <li>앱에서 <b>＋</b>를 누르고 위 토픽 이름을 넣어 구독해요.</li>
+                </ol>
+              </details>
             </div>
-            <p class="hint" id="pushRule"></p>
           </div>
-        </div>
+        </li>
 
-        <div class="card kid-only phone-only">
-          <h2>가족 이름</h2>
-          <div id="nameFields" class="name-fields"></div>
-        </div>
+        <li class="set-row phone-only">
+          <span class="set-ico">📳</span>
+          <div class="set-txt"><b>앱 안 알림</b><small>앱을 열어 둔 동안 화면 알림</small></div>
+          <button type="button" id="notifBtn" class="btn-ghost small">허용</button>
+        </li>
 
-        <div class="card door-only">
-          <h2>현관 몸짓</h2>
-          <p class="sub">카메라 앞에서 이렇게 하면 기록돼요.</p>
-          <ul class="steps">
-            <li>👋 손바닥을 펴고 좌우로 흔들기 → 나옴 (외출)</li>
-            <li>✌️ V를 하고 좌우로 흔들기 → 나 옴 (귀가)</li>
-            <li>👊 주먹을 1초 동안 내밀기 → 운동 다녀올게</li>
-          </ul>
-        </div>
+        <li class="set-row">
+          <span class="set-ico">🌐</span>
+          <div class="set-txt"><b>연결</b><small id="connStatus">확인 중…</small></div>
+        </li>
 
-        <div class="card danger kid-only">
-          <h2>기록 지우기</h2>
-          <p class="sub">저장된 현관 영상, 메모, 코멘트를 모두 지워요.</p>
-          <button type="button" id="wipeBtn" class="btn-danger">모든 기록 지우기</button>
-        </div>
-      </div>
+        <li class="set-more kid-only">
+          <details>
+            <summary>더 보기</summary>
+            <div class="more-box cloud-only">
+              <b>체험 모드용 샘플 만들기</b>
+              <small>고른 날의 현관 영상·코멘트로 <code>demo-data.json</code> 파일을 만들어요. 위치와 이메일은 들어가지 않아요. 깃허브의 <code>final_NAOM/demo/</code> 폴더에 올리면 체험 링크에서 튜토리얼처럼 보여요.</small>
+              <div class="date-row">
+                <input type="date" id="demoFrom" aria-label="시작 날짜"> ~ <input type="date" id="demoTo" aria-label="끝 날짜">
+              </div>
+              <label class="check"><input type="checkbox" id="demoMemos" checked> 메모도 넣기 (부모님 화면에는 안 보여요)</label>
+              <button type="button" id="demoExport" class="btn-ghost small">샘플 파일 만들기</button>
+            </div>
+            <div class="more-box demo-only">
+              <b>체험 처음부터</b>
+              <small>체험하면서 남긴 기록을 지우고 샘플 기록으로 되돌려요.</small>
+              <button type="button" id="demoReset" class="btn-ghost small">처음부터 다시</button>
+            </div>
+            <div class="more-box danger not-demo">
+              <b>모든 기록 지우기</b>
+              <small>현관 영상, 메모, 코멘트를 모두 지워요.</small>
+              <button type="button" id="wipeBtn" class="btn-danger small">지우기</button>
+            </div>
+          </details>
+        </li>
+      </ul>
     </section>
   </main>
 
-  <!-- 처음 열었을 때: 누구 기기인지 고르기 -->
-  <div id="welcome" class="welcome" hidden>
-    <div class="welcome-card">
-      <div class="logo big" aria-label="나옴">
-        <span>나</span><span class="colon" aria-hidden="true"><i></i><i></i></span><span>옴</span>
-      </div>
+  <!-- 처음 열었을 때 (가민·지홍): 이 기기 용도 고르기 -->
+  <div id="welcome" class="overlay" hidden>
+    <div class="sheet">
+      <div class="logo big" aria-label="나옴"><span>나</span><i class="colon" aria-hidden="true"></i><span>옴</span></div>
       <h2>어떻게 쓸 기기인가요?</h2>
-      <div id="welcomeMode" class="welcome-mode">
-        <button type="button" data-mode="phone"><span>📱</span><b>가족 폰</b><small>메모 남기기 · 기록 보기 · 알림 받기</small></button>
-        <button type="button" data-mode="door"><span>🚪</span><b>현관 기기 (아이패드)</b><small>카메라로 몸짓 인식 · 영상 기록</small></button>
+      <div class="welcome-mode">
+        <button type="button" data-mode="phone"><span>📱</span><b>내 폰</b><small>메모 · 기록 · 알림</small></button>
+        <button type="button" data-mode="door"><span>🚪</span><b>현관 아이패드</b><small>카메라로 몸짓 인식</small></button>
       </div>
-      <div id="welcomeWhoBox">
-        <h3>이 폰은 누가 쓰나요?</h3>
-        <div id="welcomeWho" class="welcome-who"></div>
-      </div>
-      <button type="button" id="welcomeGo" class="btn-primary">시작하기</button>
-      <p class="hint">나중에 설정에서 언제든 바꿀 수 있어요.</p>
+      <p class="hint">나중에 설정에서 바꿀 수 있어요.</p>
     </div>
   </div>
 
-  <!-- 구글 로그인 (가족 공유 모드) -->
-  <div id="login" class="welcome" hidden>
-    <div class="welcome-card">
-      <div class="logo big" aria-label="나옴">
-        <span>나</span><span class="colon" aria-hidden="true"><i></i><i></i></span><span>옴</span>
-      </div>
+  <!-- 구글 로그인 -->
+  <div id="login" class="overlay" hidden>
+    <div class="sheet">
+      <div class="logo big" aria-label="나옴"><span>나</span><i class="colon" aria-hidden="true"></i><span>옴</span></div>
       <h2 id="loginTitle">우리 가족만 들어올 수 있어요</h2>
-      <p id="loginMsg" class="sub">엄마 · 아빠 · 오빠 · 나, 네 개의 구글 계정으로만 로그인돼요.</p>
-      <button type="button" id="loginBtn" class="btn-primary">구글 계정으로 로그인</button>
-      <button type="button" id="loginOther" class="btn-ghost" hidden>다른 계정으로 다시 로그인</button>
+      <p id="loginMsg" class="sub"></p>
+      <button type="button" id="loginBtn" class="btn-primary wide">구글 계정으로 로그인</button>
+      <button type="button" id="loginOther" class="btn-ghost wide" hidden>다른 계정으로 다시 로그인</button>
     </div>
   </div>
 
-  <!-- 메모용 카메라 (사진 / 5초 영상) -->
-  <div id="camSheet" class="cam-sheet" hidden>
-    <video id="camPreview" playsinline muted autoplay></video>
-    <div class="cam-top">
-      <button type="button" id="camClose" class="cam-round" aria-label="닫기">✕</button>
-      <span id="camTimer" class="cam-timer" hidden>0:05</span>
-      <button type="button" id="camFlip" class="cam-round" aria-label="앞뒤 카메라 바꾸기">🔄</button>
+  <!-- 모아보기 영상 만드는 중 -->
+  <div id="reelSheet" class="overlay" hidden>
+    <div class="sheet">
+      <h2 id="reelTitle">영상 만드는 중</h2>
+      <canvas id="reelCanvas" class="reel-canvas"></canvas>
+      <div class="progress"><i id="reelBar"></i></div>
+      <p id="reelMsg" class="sub">화면을 켜 둔 채로 기다려 주세요</p>
+      <button type="button" id="reelCancel" class="btn-ghost wide">그만두기</button>
     </div>
-    <div class="cam-bottom">
-      <div class="cam-modes" id="camModes">
-        <button type="button" data-cmode="photo" class="active">사진</button>
-        <button type="button" data-cmode="video">영상 5초</button>
-      </div>
-      <button type="button" id="camShutter" class="shutter" aria-label="찍기"><span></span></button>
+  </div>
+
+  <!-- 체험 모드: 고른 파트 설명 -->
+  <div id="tour" class="tour" hidden>
+    <div class="tour-card">
+      <h3 id="tourTitle"></h3>
+      <p id="tourBody"></p>
+      <div class="tour-btns"><button type="button" id="tourSkip" class="btn-ghost small">닫기</button></div>
     </div>
   </div>
 
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
-  <!-- 라이브러리 → 저장 → 화면 순서로 불러와요 -->
   <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
   <script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
   <script src="storage.js"></script>
