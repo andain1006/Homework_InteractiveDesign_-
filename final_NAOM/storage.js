@@ -31,7 +31,7 @@ const NAOM_CONFIG = {
 
   familyCode: 'naom-family',     // Firestore 안의 우리 가족 폴더 이름
   ntfyServer: 'https://ntfy.sh',
-  appUrl: '',                    // 푸시를 누르면 열릴 주소 (비우면 지금 앱 주소)
+  appUrl: 'https://andain1006.github.io/Homework_InteractiveDesign_-/final_NAOM/', // 푸시를 누르면 열릴 주소 (항상 깃허브 사이트로)
   demoData: 'demo/demo-data.json', // 체험 모드 샘플 파일 위치
 };
 
