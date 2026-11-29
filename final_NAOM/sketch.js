@@ -933,11 +933,8 @@ const UI = {
     const key = this.dayKey;
     $('#dayTitle').textContent = longDate(key);
     $('#dayNext').disabled = key >= Naom.dateKey(new Date());
-    const [logs, memos, comments] = await Promise.all([
-      Naom.getLogsByDate(key),
-      this.isParent() ? [] : Naom.getMemosByDate(key), // 부모님은 메모를 불러오지도 않아요
-      Naom.getComments(key),
-    ]);
+    // 기록 화면에는 메모를 보여 주지 않아요 (메모는 메모 탭에서만)
+    const [logs, comments] = await Promise.all([Naom.getLogsByDate(key), Naom.getComments(key)]);
     if (key !== this.dayKey) return;
     logs.sort((a, b) => a.time - b.time);
     this.dayLogs = logs;
@@ -946,8 +943,6 @@ const UI = {
     $('#playDay').disabled = !hasVideo;
     $('#saveDay').disabled = !hasVideo;
 
-    memos.sort((a, b) => a.time - b.time);
-    $('#dayMemoList').innerHTML = memos.length ? memos.map(m => this.memoItem(m)).join('') : '<li class="empty">메모 없음</li>';
     $('#commentList').innerHTML = comments.length
       ? comments.map(c => `<li><b>${this.whoLabel(c.memberId)}</b><p>${esc(c.body)}</p><time>${hhmm(c.time)}</time></li>`).join('')
       : '<li class="empty">아직 코멘트가 없어요</li>';
