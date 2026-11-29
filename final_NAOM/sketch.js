@@ -160,7 +160,6 @@ function startDoor() {
       if (videoReady) return;
       setCamMsg(!window.isSecureContext
         ? 'https 주소에서만 카메라가 켜져요.'
-        : Naom.demo ? '카메라가 없어도 괜찮아요. 아래 👋 ✌️ 👊 버튼으로 해 보세요.'
           : '카메라를 쓸 수 없어요. 브라우저 설정에서 카메라 권한을 허용해 주세요.');
     }, 8000);
     handPose = ml5.handPose({ maxHands: 1, flipped: true, modelType: IS_MOBILE ? 'lite' : 'full' }, () => {
@@ -571,7 +570,7 @@ const stateText = s => (!s ? '기록 없음' : s.type === 'home' ? '집' : s.typ
 // 체험 모드 파트 (위쪽 띠에서 골라서 봐요)
 const DEMO_PARTS = {
   door: { who: 'me:door', view: 'door', title: '🚪 현관',
-    body: '현관에 둔 아이패드가 손 모양으로 누구인지 알아봐요. 👋 손 흔들기 = 지홍, ✌️ V 흔들기 = 가민, 👊 주먹 1초 = 가민 운동. 집에 있으면 외출, 밖이었으면 귀가로 알아서 바뀌어요. 카메라가 없으면 오른쪽 아래 버튼이나 키보드 1·2·3으로 해 보세요.' },
+    body: '현관에 둔 아이패드가 손 모양으로 누구인지 알아봐요. 👋 손 흔들기 = 지홍, ✌️ V 흔들기 = 가민, 👊 주먹 1초 = 가민 운동. 집에 있으면 외출, 밖이었으면 귀가로 알아서 바뀌어요. 카메라 앞에서 직접 해 보세요.' },
   parent: { who: 'mom:phone', view: 'log', title: '🌻 부모 화면',
     body: '엄마·아빠는 기록과 하루 코멘트만 봐요. 남매끼리의 메모는 보이지 않고, 원할 때만 설정에서 귀가 알림을 켜요.' },
   kids: { who: 'me:phone', view: 'memo', title: '🙋‍♀️🙋‍♂️ 남매 화면',
@@ -753,10 +752,6 @@ const UI = {
 
   /* ---------- 현관 ---------- */
   bindDoor() {
-    $('#demoKeys').addEventListener('click', e => {
-      const b = e.target.closest('[data-demo]');
-      if (b && doorActive && !guestMode) demoFire(b.dataset.demo);
-    });
     $('#guestBtn').addEventListener('click', () => {
       guestMode = !guestMode;
       $('#guestCover').hidden = !guestMode;
