@@ -55,6 +55,8 @@ let doorActive = false, guestMode = false;
 let cooldownUntil = 0, firing = false;
 let wave = { hist: [], shape: null, lastSeen: 0 };
 let rec = null;
+let needRelease = false, lastHandSeen = 0; // 손을 내려야 다음 몸짓
+const RELEASE_MS = 700;
 let homeStatus = {}; // 가민·지홍의 지금 상태 (외출/귀가 자동 판단용)
 
 /* ==========================================================
@@ -95,9 +97,20 @@ function draw() {
     shape = handShape(hand);
     drawHand(hand, s, ox, oy, shape);
   }
-  const waves = trackWave(hand, shape, now);
+  // 한 번 기록한 뒤에는 손을 내렸다가(화면에서 잠깐 사라졌다가) 다시 해야 다음 몸짓으로 인정해요
+  // → 오래 흔들어서 '외출' 다음 바로 '귀가'가 또 찍히는 걸 막아요
+  if (hand) lastHandSeen = now;
+  else if (needRelease && now - lastHandSeen > RELEASE_MS) needRelease = false;
+  const ready = now > cooldownUntil && !firing && !needRelease;
+  if (!ready) { wave.hist = []; fistStart = 0; }
+  const waves = ready ? trackWave(hand, shape, now) : 0;
 
-  if (now > cooldownUntil && !firing) {
+  // 누군가 카메라 앞에 있으면 미리 녹화 → 몸짓하는 모습까지 담겨요
+  if (hand && !rec && ready) startClip();
+  // 녹화가 막 시작됐으면 조금 기다렸다가 판정해요 (영상이 비지 않게)
+  const recOk = MIME === null || !camStream() || (rec && now - rec.startedAt > 300);
+
+  if (ready && recOk) {
     if (waves >= WAVE_NEEDED && (wave.shape === 'palm' || wave.shape === 'v')) fireShape(wave.shape);
     else if (shape === 'fist') {
       if (!fistStart) fistStart = now;
@@ -106,8 +119,6 @@ function draw() {
   }
   if (shape !== 'fist') fistStart = 0;
 
-  // 누군가 카메라 앞에 있으면 미리 녹화 → 몸짓하는 모습까지 담겨요
-  if (hand && !rec && now > cooldownUntil && !firing) startClip();
   if (rec && !rec.keep && now - rec.startedAt > IDLE_CLIP_MAX) stopClip();
 
   drawHud(now, shape, waves);
@@ -280,7 +291,9 @@ function pill(x, y, label, bg, ink = '#3B2A1E') {
 
 function drawHud(now, shape, waves) {
   const pad = 16, y = height - pad - 42; // 위쪽은 상태 줄이 있어서 아래에 띄워요
-  if (shape === 'palm' || shape === 'v') {
+  if (needRelease && !firing && shape !== 'none') {
+    pill(pad, y, '✋ 손을 내렸다가 다시 해 주세요', '#FFF6E5');
+  } else if (shape === 'palm' || shape === 'v') {
     const a = actionFor(shape), t = TYPES[a.type];
     const w = pill(pad, y, `${t.emoji} ${Naom.nameOf(a.who)} · 흔들면 '${t.say}'`, t.color, t.ink);
     for (let i = 0; i < WAVE_NEEDED; i++) {
@@ -374,6 +387,7 @@ function demoFire(shape) {
 async function fireShape(shape) {
   if (firing) return;
   firing = true;
+  needRelease = true;
   const { who, type } = actionFor(shape);
   cooldownUntil = millis() + COOLDOWN;
   wave.hist = [];
