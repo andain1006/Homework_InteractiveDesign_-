@@ -38,7 +38,8 @@ const NAOM_CONFIG = {
 const Naom = (() => {
   const FB_VERSION = '12.11.0';
   const STORES = ['logs', 'memos', 'comments'];
-  const CLOUD_MEDIA_LIMIT = 700 * 1024; // Firestore 문서 1MB 제한 (base64 로 1.33배 커져요)
+  const CLIP_PART = 700 * 1000;  // Firestore 문서 하나에 넣는 영상 글자 수 (문서 1MB 제한)
+  const CLIP_MAX_PARTS = 8;       // 영상 하나를 최대 8조각까지 나눠 저장 (≈ 4MB)
 
   // 주소에 ?demo=1 이 있으면 체험 모드
   const DEMO = new URLSearchParams(location.search).get('demo') === '1';
@@ -305,11 +306,26 @@ const Naom = (() => {
           }, err => console.warn('실시간 연결 오류', err));
         });
     }
+    // 영상은 clips/{기록id}, 길면 clips/{기록id}~1, ~2 … 로 나눠 저장해요
     async function withClip(l) {
       if (!l.hasVideo) return l;
-      const c = await fs.getDoc(fs.doc(col('clips'), l.id));
-      l.video = c.exists() ? c.data().data : null;
+      try {
+        const c = await fs.getDoc(fs.doc(col('clips'), l.id));
+        if (!c.exists()) { l.video = null; return l; }
+        const head = c.data();
+        let data = head.data;
+        for (let i = 1; i < (head.parts || 1); i++) {
+          const p = await fs.getDoc(fs.doc(col('clips'), `${l.id}~${i}`));
+          data += p.exists() ? p.data().data : '';
+        }
+        l.video = data;
+      } catch (e) { console.warn('영상을 불러오지 못했어요', l.id, e); l.video = null; }
       return l;
+    }
+    async function deleteClip(id) {
+      const snap = await fs.getDocs(fs.query(col('clips'), fs.where('logId', '==', id)));
+      await Promise.all(snap.docs.map(d => fs.deleteDoc(d.ref)));
+      await fs.deleteDoc(fs.doc(col('clips'), id)).catch(() => {});
     }
     async function memberLogs(memberId) {
       return rows(await fs.getDocs(fs.query(col('logs'), fs.where('memberId', '==', memberId))));
@@ -327,10 +343,18 @@ const Naom = (() => {
       async addLog(log) {
         const { video, ...meta } = log;
         let hasVideo = false;
-        if (video && video.size < CLOUD_MEDIA_LIMIT) {
-          await fs.setDoc(fs.doc(col('clips'), log.id), { data: await blobToDataURL(video), dateKey: log.dateKey });
-          hasVideo = true;
-        } else if (video) console.warn('영상이 너무 커서 기록만 저장했어요');
+        if (video) {
+          const all = await blobToDataURL(video);
+          const parts = Math.ceil(all.length / CLIP_PART);
+          if (parts <= CLIP_MAX_PARTS) {
+            // 조각을 먼저 저장하고, 마지막에 첫 조각(parts 정보)을 저장해요
+            for (let i = parts - 1; i >= 0; i--) {
+              const id = i === 0 ? log.id : `${log.id}~${i}`;
+              await fs.setDoc(fs.doc(col('clips'), id), { data: all.slice(i * CLIP_PART, (i + 1) * CLIP_PART), part: i, parts, logId: log.id, dateKey: log.dateKey });
+            }
+            hasVideo = true;
+          } else console.warn('영상이 너무 커서 기록만 저장했어요', video.size);
+        }
         await fs.setDoc(fs.doc(col('logs'), log.id), { ...meta, hasVideo });
         if (log.memberId) await fs.setDoc(fs.doc(col('status'), log.memberId), { type: log.type, time: log.time });
       },
@@ -355,7 +379,7 @@ const Naom = (() => {
         const snap = await fs.getDoc(fs.doc(col('logs'), id));
         const l = snap.exists() ? snap.data() : null;
         await fs.deleteDoc(fs.doc(col('logs'), id));
-        await fs.deleteDoc(fs.doc(col('clips'), id)).catch(() => {});
+        await deleteClip(id).catch(() => {});
         if (l && l.memberId) {
           // 그 사람의 상태를 바로 전 기록으로 되돌려요
           const prev = (await memberLogs(l.memberId)).filter(x => x.id !== id).sort((a, b) => b.time - a.time)[0];

@@ -85,6 +85,7 @@ function draw() {
   const s = Math.max(width / camW, height / camH);
   const ox = (width - camW * s) / 2, oy = (height - camH * s) / 2;
   image(video, ox, oy, camW * s, camH * s);
+  if (rec) drawRecFrame(); // 녹화 중이면 작은 캔버스에도 그려요
   if (guestMode) return;
 
   const now = millis();
@@ -319,11 +320,35 @@ const MIME = (() => {
 })();
 const camStream = () => (video && video.elt ? video.elt.srcObject : null);
 
+// 녹화용 작은 캔버스: 카메라 원본(고화질) 대신 작게 줄여서 녹화해요
+// → 영상이 가벼워져서 가족 폰에서 빨리 열리고, 저장 용량도 넘지 않아요
+const REC_W = 480;
+let recCanvas = null, recCtx = null, recStream = null;
+function recSource() {
+  if (!video || !video.elt || !videoReady) return null;
+  if (!HTMLCanvasElement.prototype.captureStream) return camStream(); // 캔버스 녹화를 못 하면 원본으로
+  if (!recCanvas) {
+    recCanvas = document.createElement('canvas');
+    recCanvas.width = REC_W;
+    recCanvas.height = Math.round(REC_W * camH / camW / 2) * 2;
+    recCtx = recCanvas.getContext('2d');
+    drawRecFrame();
+    recStream = recCanvas.captureStream(24);
+  }
+  return recStream;
+}
+function drawRecFrame() {
+  if (!recCtx || !video || !video.elt) return;
+  // 화면에 보이는 것처럼 좌우를 뒤집어서 (거울 모드)
+  recCtx.setTransform(-1, 0, 0, 1, recCanvas.width, 0);
+  recCtx.drawImage(video.elt, 0, 0, recCanvas.width, recCanvas.height);
+}
+
 function startClip() {
-  const stream = camStream();
+  const stream = recSource();
   if (!stream || MIME === null) return;
   try {
-    const mr = MIME ? new MediaRecorder(stream, { mimeType: MIME, videoBitsPerSecond: 600000 }) : new MediaRecorder(stream);
+    const mr = MIME ? new MediaRecorder(stream, { mimeType: MIME, videoBitsPerSecond: 450000 }) : new MediaRecorder(stream);
     const chunks = [];
     const clip = { mr, startedAt: millis(), keep: false };
     clip.done = new Promise(res => { mr.onstop = () => res(chunks.length ? new Blob(chunks, { type: mr.mimeType || 'video/webm' }) : null); });
