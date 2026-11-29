@@ -107,15 +107,11 @@ body:not([data-auth="local"]) .local-only { display: none !important; }
   display: flex; align-items: center; gap: 16px;
   max-width: 1100px; margin: 0 auto; padding: 16px 20px;
 }
-/* 로고: 귀염발랄체 브라운 글자 + 노랑·초록 점, 글자를 살짝 기울여 통통 튀게 */
+/* 로고: 귀염발랄체 브라운 글자, 콜론(:)은 '나'와 '옴' 정가운데 */
 .logo { font-family: var(--logo); font-weight: 400; font-size: 46px; display: flex; align-items: center; line-height: 1; color: var(--ink); }
-.logo span { color: var(--ink); display: inline-block; }
-.logo span:first-child { transform: rotate(-6deg) translateY(-.05em); }
-.logo span:last-child { transform: rotate(5deg) translateY(.05em); }
-.logo .colon { display: inline-flex; flex-direction: column; gap: .13em; margin: 0 .03em 0 .06em; }
-.logo .colon::before, .logo .colon::after { content: ''; width: .17em; height: .17em; border-radius: 50%; }
-.logo .colon::before { background: var(--butter); }
-.logo .colon::after { background: var(--leaf); }
+.logo span { color: var(--ink); }
+.logo .colon { font-style: normal; display: inline-block; position: relative; top: .03em; margin: 0 .0525em 0 -.0525em; }
+.logo .colon::before { content: ':'; }
 .logo.big { font-size: 72px; justify-content: center; margin-bottom: 8px; }
 
 .tabs { display: flex; gap: 8px; margin-left: auto; }
