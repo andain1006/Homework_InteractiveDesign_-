@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="style.css?v=1130c">
+  <link rel="stylesheet" href="style.css?v=1130d">
 </head>
 <body>
 
@@ -237,9 +237,12 @@
               <button type="button" id="demoReset" class="btn-ghost small">처음부터 다시</button>
             </div>
             <div class="more-box danger not-demo">
-              <b>모든 기록 지우기</b>
-              <small>현관 영상, 메모, 코멘트를 모두 지워요.</small>
-              <button type="button" id="wipeBtn" class="btn-danger small">지우기</button>
+              <b>원하는 날 기록 지우기</b>
+              <small>고른 날의 현관 영상, 메모, 코멘트만 지워요. 다른 날 기록은 그대로 남아요.</small>
+              <div class="date-row">
+                <input type="date" id="wipeDay" aria-label="지울 날짜">
+                <button type="button" id="wipeBtn" class="btn-danger small">이 날 지우기</button>
+              </div>
             </div>
           </details>
         </li>
@@ -295,7 +298,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
   <script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
-  <script src="storage.js?v=1130c"></script>
-  <script src="sketch.js?v=1130c"></script>
+  <script src="storage.js?v=1130d"></script>
+  <script src="sketch.js?v=1130d"></script>
 </body>
 </html>

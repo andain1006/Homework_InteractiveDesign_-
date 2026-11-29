@@ -1064,18 +1064,27 @@ const UI = {
       this.toast('샘플 기록으로 되돌렸어요', 'home');
       this.show(this.defaultView());
     });
+    $('#wipeDay').value = Naom.dateKey(new Date());
+    $('#wipeDay').max = Naom.dateKey(new Date());
+    $('#wipeDay').addEventListener('change', () => { this.wipeArmed = false; $('#wipeBtn').textContent = '이 날 지우기'; });
     $('#wipeBtn').addEventListener('click', async () => {
       const btn = $('#wipeBtn');
+      const key = $('#wipeDay').value;
+      if (!key) { this.toast('지울 날짜를 골라 주세요', 'err'); return; }
       if (!this.wipeArmed) {
         this.wipeArmed = true;
-        btn.textContent = '한 번 더 누르면 지워져요';
-        setTimeout(() => { this.wipeArmed = false; btn.textContent = '지우기'; }, 3000);
+        btn.textContent = `${longDate(key)} 정말 지울까요?`;
+        setTimeout(() => { this.wipeArmed = false; btn.textContent = '이 날 지우기'; }, 3000);
         return;
       }
       this.wipeArmed = false;
-      btn.textContent = '지우기';
-      await Naom.clearAll();
-      this.toast('모든 기록을 지웠어요', 'err');
+      btn.disabled = true;
+      btn.textContent = '지우는 중…';
+      try {
+        await Naom.clearDay(key);
+        this.toast(`${longDate(key)} 기록을 지웠어요`, 'err');
+      } catch (e) { console.error(e); this.toast('지우지 못했어요', 'err'); }
+      finally { btn.disabled = false; btn.textContent = '이 날 지우기'; }
     });
   },
   async exportDemo() {

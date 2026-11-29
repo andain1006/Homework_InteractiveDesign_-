@@ -237,6 +237,12 @@ const Naom = (() => {
       getComments: key => byDate('comments', key),
       async isEmpty() { return !(await getAll('logs')).length && !(await getAll('memos')).length; },
       async clearAll() { for (const s of STORES) await tx(s, st => st.clear()); },
+      async clearDay(key) {
+        for (const name of STORES) {
+          const ids = (await byDate(name, key)).map(x => x.id);
+          if (ids.length) await tx(name, st => ids.forEach(id => st.delete(id)));
+        }
+      },
       async bulk(store, list) { await tx(store, s => list.forEach(o => s.put(o))); },
     };
   })();
@@ -367,6 +373,18 @@ const Naom = (() => {
       async getRecentMemos(since) { return rows(await fs.getDocs(fs.query(col('memos'), fs.where('time', '>=', since)))); },
       async addComment(c) { await fs.setDoc(fs.doc(col('comments'), c.id), c); },
       async getComments(key) { return rows(await fs.getDocs(fs.query(col('comments'), fs.where('dateKey', '==', key)))); },
+      // 고른 날의 기록만 지우고, 가민·지홍 상태는 남은 기록으로 다시 맞춰요
+      async clearDay(key) {
+        for (const name of ['logs', 'clips', 'memos', 'comments']) {
+          const snap = await fs.getDocs(fs.query(col(name), fs.where('dateKey', '==', key)));
+          await Promise.all(snap.docs.map(d => fs.deleteDoc(d.ref)));
+        }
+        for (const m of MEMBERS.filter(x => x.role === 'kid')) {
+          const last = (await memberLogs(m.id)).sort((a, b) => b.time - a.time)[0];
+          if (last) await fs.setDoc(fs.doc(col('status'), m.id), { type: last.type, time: last.time });
+          else await fs.deleteDoc(fs.doc(col('status'), m.id));
+        }
+      },
       async clearAll() {
         for (const name of ['logs', 'clips', 'status', 'memos', 'comments']) {
           const snap = await fs.getDocs(col(name));
@@ -586,6 +604,7 @@ const Naom = (() => {
   }
   async function getComments(key) { return (await (await S()).getComments(key)).sort((a, b) => a.time - b.time); }
   async function clearAll() { await (await S()).clearAll(); emitLocal({ kind: 'clear' }); }
+  async function clearDay(key) { await (await S()).clearDay(key); emitLocal({ kind: 'clear' }); }
   async function resetDemo() { await S(); await Demo.seedIfEmpty(true); emitLocal({ kind: 'clear' }); }
 
   async function connection() {
@@ -618,7 +637,7 @@ const Naom = (() => {
     getMemosByDate: async key => (await S()).getMemosByDate(key),
     getRecentMemos,
     addComment, getComments,
-    clearAll, resetDemo, exportDemo,
+    clearAll, clearDay, resetDemo, exportDemo,
     onChange: fn => listeners.push(fn),
   };
 })();
