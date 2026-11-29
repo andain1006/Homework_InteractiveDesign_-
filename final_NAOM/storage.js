@@ -533,16 +533,25 @@ const Naom = (() => {
       setAuth({ status: 'ok', memberId: id, email: user.email });
     });
   }
+  // 홈 화면 앱(웹 앱으로 열기)에서는 페이지 이동(redirect) 방식이 로그인 창을 무한 반복시켜요.
+  // (아이폰이 홈 화면 앱과 로그인 페이지의 저장 공간을 따로 써서, 돌아왔을 때 로그인 결과를 잃어버려요)
+  // 그래서 어디서든 팝업 창으로 로그인하고, 홈 화면 앱에서는 redirect 를 쓰지 않아요.
   async function signIn() {
     const { au, auth } = Cloud;
     const provider = new au.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-    if (standalone) return au.signInWithRedirect(auth, provider);
     try { await au.signInWithPopup(auth, provider); }
     catch (e) {
-      if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) return au.signInWithRedirect(auth, provider);
-      if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') throw e;
+      if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) return;
+      const blocked = ['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].includes(e.code);
+      if (blocked && !standalone) return au.signInWithRedirect(auth, provider);
+      if (standalone) {
+        const err = new Error('홈 화면 앱에서는 구글 로그인이 막혀 있어요. 홈 화면 아이콘을 지우고, 다시 추가할 때 "웹 앱으로 열기"를 꺼 주세요. (' + (e.code || e.message) + ')');
+        err.code = 'naom/standalone';
+        throw err;
+      }
+      throw e;
     }
   }
   async function signOut() {

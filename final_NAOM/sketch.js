@@ -592,7 +592,7 @@ const UI = {
       btn.disabled = true;
       btn.textContent = '로그인 중…';
       try { await Naom.signIn(); }
-      catch (e) { $('#loginMsg').textContent = '로그인하지 못했어요: ' + (e.code || e.message); }
+      catch (e) { $('#loginMsg').textContent = e.code === 'naom/standalone' ? e.message : '로그인하지 못했어요: ' + (e.code || e.message); }
       finally { btn.disabled = false; btn.textContent = '구글 계정으로 로그인'; }
     });
     $('#loginOther').addEventListener('click', () => Naom.signOut());
