@@ -954,7 +954,8 @@ const UI = {
     if (key !== this.dayKey) return;
     logs.sort((a, b) => a.time - b.time);
     this.dayLogs = logs;
-    $('#clipGrid').innerHTML = logs.length ? logs.map(l => this.clipCard(l)).join('') : '<p class="empty">이 날은 현관 기록이 없어요</p>';
+    // 화면에는 최근 영상이 위로 (모아보기·저장은 시간 순서 그대로)
+    $('#clipGrid').innerHTML = logs.length ? [...logs].reverse().map(l => this.clipCard(l)).join('') : '<p class="empty">이 날은 현관 기록이 없어요</p>';
     const hasVideo = logs.some(l => l.video);
     $('#playDay').disabled = !hasVideo;
     $('#saveDay').disabled = !hasVideo;
