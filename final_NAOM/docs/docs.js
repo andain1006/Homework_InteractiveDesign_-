@@ -27,6 +27,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+const CONTENT_VERSION = 2;
 let content = null;        // { title, subtitle, course, demoUrl, sections: [...] }
 let fb = null;             // { fs, db, au, auth }
 let editing = false;
@@ -50,7 +51,10 @@ async function loadContent() {
   try {
     await firebase();
     const snap = await fb.fs.getDoc(docRef('docs', 'content'));
-    if (snap.exists() && snap.data().json) return JSON.parse(snap.data().json);
+    if (snap.exists() && snap.data().json) {
+      const saved = JSON.parse(snap.data().json);
+      if ((saved.version || 1) >= CONTENT_VERSION) return saved; // 예전 구조로 저장된 내용은 쓰지 않아요
+    }
   } catch (e) { console.warn('저장된 내용을 못 불러와서 기본 내용을 보여 줘요', e); }
   const r = await fetch('content.json', { cache: 'no-store' });
   return r.json();
@@ -68,6 +72,8 @@ async function mediaSrc(src) {
 /* ---------- 간단한 글 → HTML ---------- */
 function inline(t) {
   return esc(t)
+    .replace(/\[나:옴\](?!\()/g, '<span class="brand">나<i>:</i>옴</span>')
+    .replace(/==(.+?)==/g, '<mark>$1</mark>')
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
     .replace(/`(.+?)`/g, '<code>$1</code>')
     .replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -79,6 +85,10 @@ function renderText(src) {
       const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
       const rows = lines.filter(l => !/^\|?\s*:?-{2,}/.test(l.trim().replace(/^\|/, '')));
       const [head, ...body] = rows;
+      if (cells(head).length === 2) {
+        const [h1, h2] = cells(head);
+        return `<div class="pairs"><div class="ph"><span>${inline(h1)}</span><span></span><span>${inline(h2)}</span></div>${body.map(r => { const [a1, a2] = cells(r); return `<div class="pair"><div class="before">${inline(a1)}</div><div class="arrow">→</div><div class="after">${inline(a2 || '')}</div></div>`; }).join('')}</div>`;
+      }
       return `<table><thead><tr>${cells(head).map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr>${cells(r).map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     }
     if (lines.every(l => /^[-*] /.test(l.trim()))) return `<ul>${lines.map(l => `<li>${inline(l.trim().slice(2))}</li>`).join('')}</ul>`;
@@ -97,41 +107,61 @@ function videoEmbed(url) {
 }
 
 const FLOW = `<div class="flow" aria-label="나:옴 흐름">
-  <div class="box"><b>현관 아이패드</b>👋 지홍 · ✌️ 가민 흔들기<br>👊 주먹 1초 = 가민 운동</div>
+  <div class="box door"><b>현관 아이패드</b>몸짓을 알아보고<br>2~3초 영상을 녹화한다</div>
   <div class="arrow">→</div>
-  <div class="box save"><b>기록 + 2~3초 영상</b>집이면 외출, 밖이면 귀가<br>가족 공유 저장 · 푸시 알림</div>
+  <div class="box"><b>가족 공유 기록</b>집이면 외출, 밖이면 귀가로<br>자동 기록하고 알림을 보낸다</div>
   <div class="arrow">→</div>
   <div class="phones">
     <div class="box kids"><b>가민 · 지홍 폰</b>서로의 외출·귀가·메모 알림</div>
-    <div class="box parents"><b>엄마 · 아빠 폰</b>기록, 하루 코멘트, 원할 때 귀가 알림</div>
+    <div class="box parents"><b>엄마 · 아빠 폰</b>기록과 하루 코멘트, 원할 때 귀가 알림</div>
   </div>
 </div>`;
+const GESTURES = `<div class="gestures">
+  <div class="g"><div class="em" style="background:var(--butter)">👋</div><b>손바닥 흔들기</b><span>집이면 외출 · 밖이면 귀가</span><span class="who" style="background:var(--butter-soft)">🙋‍♂️ 지홍</span></div>
+  <div class="g"><div class="em" style="background:var(--leaf)">✌️</div><b>V 흔들기</b><span>집이면 외출 · 밖이면 귀가</span><span class="who" style="background:var(--leaf-soft)">🙋‍♀️ 가민</span></div>
+  <div class="g"><div class="em" style="background:var(--cocoa)">👊</div><b>정면 주먹 1초</b><span>운동 다녀올게</span><span class="who" style="background:var(--cocoa-soft)">🙋‍♀️ 가민</span></div>
+</div>`;
+const TONES = ['butter', 'leaf', 'cocoa'];
 
 /* ---------- 그리기 ---------- */
 async function render() {
   document.title = `${content.title} – Documentation`;
   $('#course').textContent = content.course || '';
+  $('#tagline').textContent = content.tagline || '';
   $('#subtitle').textContent = content.subtitle || '';
   $('#demoLink').href = content.demoUrl;
-  $('#toc').innerHTML = content.sections.map((s, i) => `<a href="#${esc(s.id)}">${i + 1}. ${esc(s.title)}</a>`).join('');
-  $('#sections').innerHTML = content.sections.map((s, i) => `
-    <section class="sec" id="${esc(s.id)}">
-      <div class="sec-head">
-        <span class="sec-num">${String(i + 1).padStart(2, '0')}</span>
-        <h2>${esc(s.title)}</h2>
-        ${editing ? `<button type="button" class="edit-link no-print" data-edit="${esc(s.id)}">편집</button>` : ''}
+  $('#toc').innerHTML = content.sections.map((s, i) => `<a href="#${esc(s.id)}"><b>${i + 1}</b>${esc(s.title)}</a>`).join('');
+  const out = [];
+  for (let i = 0; i < content.sections.length; i++) {
+    const s = content.sections[i];
+    const media = s.media || [];
+    const images = media.filter(m => m.type !== 'video'), videos = media.filter(m => m.type === 'video');
+    const side = images.length === 1;            // 사진 한 장 → 글 옆
+    const imgHTML = (await Promise.all(images.map(mediaHTML))).join('');
+    const vidHTML = (await Promise.all(videos.map(mediaHTML))).join('');
+    const slot = editing && !media.length ? `<button type="button" class="slot no-print" data-edit="${esc(s.id)}">＋ 사진·영상 넣기</button>` : '';
+    out.push(`
+    <section class="sec tone-${TONES[i % 3]}" id="${esc(s.id)}">
+      <div class="wrap">
+        <div class="sec-label">
+          <span class="num">${String(i + 1).padStart(2, '0')}</span>
+          <span class="name">${esc(s.title)}</span>
+          ${editing ? `<button type="button" class="edit-link no-print" data-edit="${esc(s.id)}">편집</button>` : ''}
+        </div>
+        ${s.headline ? `<h2 class="headline">${inline(s.headline)}</h2>` : ''}
+        ${s.gestures ? GESTURES : ''}
+        <div class="sec-grid ${side || slot ? 'side' : ''}">
+          <div class="text">${renderText(s.body)}</div>
+          ${side ? `<div class="media">${imgHTML}</div>` : slot}
+        </div>
+        ${s.diagram ? FLOW : ''}
+        ${!side && imgHTML ? `<div class="media gallery">${imgHTML}</div>` : ''}
+        ${vidHTML ? `<div class="media wide">${vidHTML}</div>` : ''}
+        ${s.note ? `<p class="note">${inline(s.note)}</p>` : ''}
       </div>
-      ${renderText(s.body)}
-      ${s.diagram ? FLOW : ''}
-      <div class="media ${(s.media || []).length === 1 ? 'one' : ''}" data-media="${esc(s.id)}"></div>
-    </section>`).join('');
-  for (const s of content.sections) {
-    const box = document.querySelector(`[data-media="${CSS.escape(s.id)}"]`);
-    const items = [];
-    for (const m of s.media || []) items.push(await mediaHTML(m));
-    box.innerHTML = items.join('');
-    box.hidden = !items.length;
+    </section>`);
   }
+  $('#sections').innerHTML = out.join('');
 }
 async function mediaHTML(m) {
   const cap = m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : '';
@@ -195,7 +225,9 @@ function openPanel(id) {
   draft = { id, media: (s.media || []).map(m => ({ ...m })) };
   $('#panelTitle').textContent = `“${s.title}” 편집`;
   $('#fTitle').value = s.title;
+  $('#fHead').value = s.headline || '';
   $('#fBody').value = s.body || '';
+  $('#fNote').value = s.note || '';
   $('#fUrl').value = '';
   drawDraftMedia();
   $('#panel').hidden = false;
@@ -253,8 +285,11 @@ async function savePanel() {
     const s = content.sections.find(x => x.id === draft.id);
     const removed = (s.media || []).filter(m => m.src.startsWith('fs:') && !draft.media.some(d => d.src === m.src));
     s.title = $('#fTitle').value.trim() || s.title;
+    s.headline = $('#fHead').value.trim();
     s.body = $('#fBody').value;
+    s.note = $('#fNote').value.trim();
     s.media = draft.media;
+    content.version = CONTENT_VERSION;
     await fb.fs.setDoc(docRef('docs', 'content'), { json: JSON.stringify(content), time: Date.now() });
     for (const m of removed) await fb.fs.deleteDoc(docRef('docs_media', m.src.slice(3))).catch(() => {});
     closePanel();

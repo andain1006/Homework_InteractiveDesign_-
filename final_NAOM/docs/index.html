@@ -8,38 +8,44 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="docs.css?v=2">
+  <link rel="stylesheet" href="docs.css?v=3">
 </head>
 <body>
   <!-- 가민 계정으로 로그인했을 때만 보이는 띠 -->
   <div id="editBar" class="edit-bar" hidden>
     <div class="wrap">
-      <span>편집 중 · <b id="editWho"></b></span>
-      <span class="tip" style="color:#E8DCC8;margin:0">저장하면 바로 사이트에 반영돼요</span>
+      <span class="tag">편집 중</span>
+      <span id="editWho"></span>
+      <span style="opacity:.7">저장하면 바로 사이트에 반영돼요</span>
       <button type="button" id="editDone">편집 끝내기</button>
     </div>
   </div>
 
-  <header class="hero">
+  <header class="hero dots">
     <div class="wrap">
       <p class="course" id="course"></p>
       <h1 class="logo" aria-label="나옴"><span>나</span><i class="colon"></i><span>옴</span></h1>
+      <p class="tagline" id="tagline"></p>
       <p class="subtitle" id="subtitle"></p>
-      <div class="links">
-        <a id="demoLink" target="_blank" rel="noopener">체험판 열기 ↗</a>
-        <button type="button" id="printBtn" class="no-print">PDF로 저장</button>
+      <div class="stickers" aria-hidden="true">
+        <span class="sticker out">👋</span><span class="sticker home">✌️</span><span class="sticker gym">👊</span>
+      </div>
+      <div class="hero-links">
+        <a id="demoLink" class="pill yellow" target="_blank" rel="noopener">체험판 열어 보기 ↗</a>
+        <button type="button" id="printBtn" class="pill no-print">PDF로 저장</button>
       </div>
     </div>
   </header>
 
-  <div class="wrap">
-    <nav class="toc no-print" id="toc" aria-label="목차"></nav>
-    <main id="sections"></main>
-    <footer class="foot">
-      <span>나:옴 · 우리 집 현관 로그</span>
-      <button type="button" id="editLogin" class="no-print">편집</button>
-    </footer>
-  </div>
+  <nav class="toc no-print" aria-label="목차"><div class="wrap" id="toc"></div></nav>
+
+  <main id="sections"></main>
+
+  <footer class="foot">
+    <div class="logo-sm">나:옴</div>
+    <p>우리 집 현관 로그</p>
+    <button type="button" id="editLogin" class="no-print">편집</button>
+  </footer>
 
   <!-- 섹션 편집 패널 -->
   <div id="scrim" class="scrim" hidden></div>
@@ -49,11 +55,15 @@
       <button type="button" id="panelClose" aria-label="닫기">✕</button>
     </div>
     <div class="panel-body">
-      <label class="label" for="fTitle">제목</label>
+      <label class="label" for="fTitle">섹션 이름</label>
       <input id="fTitle" class="field">
+      <label class="label" for="fHead">강조 문장 <small>가장 크게 보여요 · ==이렇게== 쓰면 형광펜</small></label>
+      <textarea id="fHead" class="field" rows="2"></textarea>
       <label class="label" for="fBody">본문</label>
-      <textarea id="fBody" class="field"></textarea>
-      <p class="tip">빈 줄로 문단 나누기 · <code>- </code> 목록 · <code>1. </code> 번호 목록 · <code>**굵게**</code> · <code>[글자](주소)</code> 링크 · <code>| 칸 | 칸 |</code> 표</p>
+      <textarea id="fBody" class="field" rows="12"></textarea>
+      <p class="tip">빈 줄 = 새 문단 · <code>- </code> 카드 목록 · <code>1. </code> 번호 카드 · <code>**굵게**</code> · <code>==형광펜==</code> · <code>[나:옴]</code> 로고 글자 · <code>| 칸 | 칸 |</code> 표 (2칸 표는 전→후 카드)</p>
+      <label class="label" for="fNote">덧붙임 <small>작게 보이는 부연 설명</small></label>
+      <textarea id="fNote" class="field" rows="3"></textarea>
 
       <span class="label">사진 · 영상</span>
       <ul id="fMedia" class="media-list"></ul>
@@ -66,7 +76,7 @@
         <input id="fUrl" class="field" placeholder="유튜브 또는 구글 드라이브 영상 주소">
         <button type="button" id="fUrlAdd" class="btn">영상 넣기</button>
       </div>
-      <p class="tip">영상 파일은 유튜브("일부 공개")나 구글 드라이브("링크가 있는 모든 사용자")에 올린 뒤 주소를 넣어요.</p>
+      <p class="tip">사진이 한 장이면 글 옆에, 여러 장이면 글 아래에 나란히 놓여요. 영상은 글 아래에 크게 놓여요.</p>
     </div>
     <div class="panel-foot">
       <button type="button" id="panelCancel" class="btn">취소</button>
@@ -75,6 +85,6 @@
   </aside>
   <div id="toast" class="toast" hidden></div>
 
-  <script src="docs.js?v=2"></script>
+  <script src="docs.js?v=3"></script>
 </body>
 </html>
