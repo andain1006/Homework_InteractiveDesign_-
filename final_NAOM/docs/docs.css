@@ -204,7 +204,8 @@ textarea.field { resize: vertical; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 40; background: var(--paper); border: 2.5px solid var(--line); border-radius: 14px; box-shadow: 3px 4px 0 var(--line); padding: 9px 18px; font-family: var(--round); }
 
 /* ---------- 폰 ---------- */
-@media (max-width: 760px) {
+@media screen and (max-width: 760px) {
+  .g, .g:nth-child(1), .g:nth-child(3) { transform: none; }
   body { font-size: 16px; }
   .wrap { padding: 0 20px; }
   .hero { padding: 56px 0 52px; }
@@ -250,7 +251,13 @@ textarea.field { resize: vertical; }
   .text ul li, .text ol li, .pair, .g, .flow, .gestures, table, tr, figure, .note, .demo-print { break-inside: avoid; }
   .text ul li { font-size: 12.5px; padding: 10px 14px 10px 38px; }
   .text ul li::before { top: 16px; }
-  .gestures { margin-bottom: 20px; }
+  .gestures { margin-bottom: 20px; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .g, .g:nth-child(1), .g:nth-child(3), .sticker { transform: none !important; }
+  .g { padding: 14px 10px; }
+  .g .em { width: 60px; height: 60px; font-size: 30px; }
+  .g b { font-size: 17px; }
+  .flow { grid-template-columns: 1fr 24px 1fr 24px 1fr; }
+  .sec, .sec .wrap { overflow: visible; }
   .g, .media img, .media iframe, .text table, .text ol li { box-shadow: none; }
 
   /* 사진: 글 아래에 옆으로 나란히 (슬라이드는 풀어서) */
