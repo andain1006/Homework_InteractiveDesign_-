@@ -253,12 +253,14 @@ textarea.field { resize: vertical; }
   .gestures { margin-bottom: 20px; }
   .g, .media img, .media iframe, .text table, .text ol li { box-shadow: none; }
 
-  /* 사진 */
-  .sec-grid.side, .sec.has-media .sec-grid.side { grid-template-columns: 1fr 1fr; gap: 24px; }
-  .sec.has-media .text { position: static; }
-  .side-media img { max-height: 120mm; }
-  .slider .track { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; gap: 12px; padding: 0; }
-  .slider .track figure { flex: none; }
+  /* 사진: 글 아래에 옆으로 나란히 (슬라이드는 풀어서) */
+  .sec-grid.side, .sec.has-media .sec-grid.side { grid-template-columns: 1fr; gap: 18px; }
+  .sec.has-media .text { position: static; max-width: none; }
+  .side-media { display: flex !important; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  .side-media .slider, .side-media .slider .track { display: contents; }
+  .side-media figure, .side-media .slider .track figure { flex: 0 0 auto; width: auto; max-width: 100%; margin: 0; }
+  .side-media img { height: 72mm; width: auto; max-width: 100%; max-height: none; object-fit: contain; border-width: 1.5px; border-radius: 10px; transform: none !important; }
+  .media figcaption { font-size: 10px; margin-top: 4px; max-width: 60mm; }
 
   /* 영상 → 누르면 열리는 링크로 */
   .media video, .media iframe { display: none !important; }

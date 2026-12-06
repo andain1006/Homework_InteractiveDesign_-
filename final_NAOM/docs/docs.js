@@ -205,7 +205,7 @@ async function mediaHTML(m) {
     return `<figure>${player}<a class="print-link" href="${esc(m.src)}">▶ 영상 보기<span>${esc(m.src)}</span></a>${cap}</figure>`;
   }
   const src = await mediaSrc(m.src);
-  return src ? `<figure><img src="${esc(src)}" alt="${esc(m.caption || '')}" loading="lazy">${cap}</figure>` : '';
+  return src ? `<figure><img src="${esc(src)}" alt="${esc(m.caption || '')}" decoding="async">${cap}</figure>` : '';
 }
 
 /* ---------- 편집 권한 (가민만) ---------- */
@@ -349,7 +349,13 @@ function toast(msg) {
   content = await loadContent();
   await render();
 
-  $('#printBtn').addEventListener('click', () => window.print());
+  // PDF로 저장: 사진이 모두 불러와진 뒤에 인쇄 창을 열어요 (안 그러면 사진이 빈 선으로 나와요)
+  $('#printBtn').addEventListener('click', async () => {
+    const imgs = [...document.querySelectorAll('.media img')];
+    imgs.forEach(i => { i.loading = 'eager'; });
+    await Promise.all(imgs.map(i => i.complete && i.naturalWidth ? null : new Promise(r => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); setTimeout(r, 8000); })));
+    window.print();
+  });
   // 사진을 누르면 크게 보기
   $('#sections').addEventListener('click', e => {
     const img = e.target.closest('.media img');
