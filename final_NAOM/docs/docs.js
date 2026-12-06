@@ -161,11 +161,39 @@ async function render() {
     </section>`);
   }
   $('#sections').innerHTML = out.join('');
-  // 세로로 긴 사진(폰 캡처 등)은 반 칸 크기로 두 장씩 나란히
-  document.querySelectorAll('.side-media img').forEach(img => {
-    const mark = () => { if (img.naturalHeight > img.naturalWidth * 1.25) img.closest('figure').classList.add('tall'); };
-    img.complete ? mark() : img.addEventListener('load', mark, { once: true });
-  });
+  document.querySelectorAll('.side-media').forEach(arrangeMedia);
+}
+
+// 세로로 긴 사진(폰 캡처 등)은 옆으로 넘겨 보는 슬라이드로 모아요
+async function arrangeMedia(box) {
+  const figs = [...box.querySelectorAll(':scope > figure')];
+  await Promise.all(figs.map(f => {
+    const img = f.querySelector('img');
+    return !img || img.complete ? null : new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); });
+  }));
+  const tall = figs.filter(f => { const i = f.querySelector('img'); return i && i.naturalHeight > i.naturalWidth * 1.25; });
+  if (!tall.length) return;
+  const slider = document.createElement('div');
+  slider.className = 'slider' + (tall.length === 1 ? ' single' : '');
+  slider.innerHTML = `<div class="track"></div>${tall.length > 2 ? `
+    <button type="button" class="nav prev no-print" aria-label="이전 사진">‹</button>
+    <button type="button" class="nav next no-print" aria-label="다음 사진">›</button>
+    <div class="count no-print"></div>` : ''}`;
+  tall[0].before(slider);
+  const track = slider.querySelector('.track');
+  tall.forEach(f => track.appendChild(f));
+  if (tall.length <= 2) return;
+  const step = () => track.querySelector('figure').getBoundingClientRect().width + 22;
+  const update = () => {
+    const first = Math.round(track.scrollLeft / step()) + 1;
+    slider.querySelector('.count').textContent = `${first}–${Math.min(first + 1, tall.length)} / ${tall.length}`;
+    slider.querySelector('.prev').disabled = track.scrollLeft < 4;
+    slider.querySelector('.next').disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4;
+  };
+  slider.querySelector('.prev').addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+  slider.querySelector('.next').addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+  track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  update();
 }
 async function mediaHTML(m) {
   const cap = m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : '';
