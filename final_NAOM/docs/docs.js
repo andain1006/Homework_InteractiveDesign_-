@@ -28,6 +28,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 const CONTENT_VERSION = 2;
+const DOCS_URL = 'https://andain1006.github.io/Homework_InteractiveDesign_-/final_NAOM/docs/';
 let content = null;        // { title, subtitle, course, demoUrl, sections: [...] }
 let fb = null;             // { fs, db, au, auth }
 let editing = false;
@@ -127,7 +128,12 @@ const TONES = ['butter', 'leaf', 'cocoa'];
 async function render() {
   document.title = `${content.title} – Documentation`;
   $('#course').textContent = content.course || '';
-  $('#tagline').textContent = content.tagline || '';
+  // 예전 문구로 저장돼 있으면 새 문구로 바꿔 보여 줘요 (저장된 다른 내용은 그대로)
+  if (!content.tagline || content.tagline === '현관에서 보내는 두 글자 인사') content.tagline = '외출 · 귀가 알림 웹앱';
+  $('#tagline').textContent = content.tagline;
+  const docsUrl = content.docsUrl || DOCS_URL;
+  $('#docsLink').href = docsUrl;
+  $('#docsLink').textContent = docsUrl;
   $('#subtitle').textContent = content.subtitle || '';
   $('#demoLink').href = content.demoUrl;
   $('#demoPrint').href = content.demoUrl;

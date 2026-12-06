@@ -1,7 +1,7 @@
 {
  "version": 2,
  "title": "나:옴",
- "tagline": "현관에서 보내는 두 글자 인사",
+ "tagline": "외출 · 귀가 알림 웹앱",
  "subtitle": "우리 집 현관 로그 · Documentation",
  "course": "인터랙션디자인 기말과제 · 2026",
  "demoUrl": "https://andain1006.github.io/Homework_InteractiveDesign_-/final_NAOM/?demo=1",
@@ -64,5 +64,6 @@
    "note": "",
    "media": []
   }
- ]
+ ],
+ "docsUrl": "https://andain1006.github.io/Homework_InteractiveDesign_-/final_NAOM/docs/"
 }
