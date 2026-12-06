@@ -244,8 +244,11 @@ textarea.field { resize: vertical; }
 
   /* 파트마다 새 페이지에서 시작 */
   .sec { break-before: page; padding: 0; border: 0; background-image: none !important; background-color: transparent !important; }
-  .sec-label { margin-bottom: 10px; }
-  .num { font-size: 44px; }
+  .sec { padding-top: 8mm !important; }
+  .sec-label { margin-bottom: 10px; padding-top: 2mm; }
+  .num { font-size: 44px; line-height: 1.15; padding-top: .08em; }
+  .name { line-height: 1.5; }
+  .headline { line-height: 1.4; padding-top: .05em; }
   .headline { font-size: 26px; margin-bottom: 16px; break-after: avoid; }
   .text > p:first-child { font-size: 14px; }
   .text ul li, .text ol li, .pair, .g, .flow, .gestures, table, tr, figure, .note, .demo-print { break-inside: avoid; }
