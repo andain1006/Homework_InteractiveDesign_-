@@ -77,10 +77,12 @@ mark { background: linear-gradient(transparent 58%, var(--butter-soft) 58%); col
 .sec.has-media .sec-grid.side { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 56px; }
 .sec.has-media .text { position: sticky; top: 70px; }
 .side-media { display: grid; gap: 28px; }
-.side-media.count-2, .side-media.count-3 { grid-template-columns: 1fr 1fr; align-items: start; }
-.side-media.count-3 figure:first-child { grid-column: 1 / -1; }
-.side-media figure:nth-child(odd) img { transform: rotate(-.8deg); }
-.side-media figure:nth-child(even) img { transform: rotate(.8deg); }
+.side-media img { cursor: zoom-in; }
+/* 크게 보기 */
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(40, 28, 20, .88); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; cursor: zoom-out; }
+.lightbox img { max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; border-radius: 14px; border: 2.5px solid var(--line); background: var(--paper); box-shadow: none; }
+.lightbox p { color: var(--cream); font-size: 15px; margin: 14px 0 0; text-align: center; max-width: 760px; }
+.lightbox button { position: absolute; top: 16px; right: 20px; border: 0; background: none; color: var(--cream); font-size: 28px; cursor: pointer; }
 .text { max-width: 760px; }
 .text > p:first-child { font-size: 19px; line-height: 1.9; }
 .text p { margin: 0 0 18px; }
@@ -136,8 +138,6 @@ mark { background: linear-gradient(transparent 58%, var(--butter-soft) 58%); col
 .media.wide { margin-top: 40px; }
 .media figure { margin: 0; }
 .media img, .media video { width: 100%; display: block; border: 2.5px solid var(--line); border-radius: 20px; box-shadow: 4px 5px 0 var(--line); background: var(--paper); }
-.media.gallery figure:nth-child(odd) img { transform: rotate(-1deg); }
-.media.gallery figure:nth-child(even) img { transform: rotate(1deg); }
 .media iframe { width: 100%; aspect-ratio: 16 / 9; border: 2.5px solid var(--line); border-radius: 20px; box-shadow: 4px 5px 0 var(--line); display: block; background: var(--ink); }
 .media figcaption { font-size: 14px; color: var(--soft); margin-top: 12px; line-height: 1.6; }
 .media figcaption b { font-family: var(--round); font-weight: 400; color: var(--ink); font-size: 15px; margin-right: 6px; }

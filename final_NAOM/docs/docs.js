@@ -315,6 +315,22 @@ function toast(msg) {
   await render();
 
   $('#printBtn').addEventListener('click', () => window.print());
+  // 사진을 누르면 크게 보기
+  $('#sections').addEventListener('click', e => {
+    const img = e.target.closest('.media img');
+    if (!img || editing && e.target.closest('[data-edit]')) return;
+    const box = document.createElement('div');
+    box.className = 'lightbox';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', '사진 크게 보기');
+    const cap = img.closest('figure')?.querySelector('figcaption')?.textContent || '';
+    box.innerHTML = `<button type="button" aria-label="닫기">✕</button><img src="${esc(img.src)}" alt="${esc(img.alt)}">${cap ? `<p>${esc(cap)}</p>` : ''}`;
+    const close = () => { box.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = ev => { if (ev.key === 'Escape') close(); };
+    box.addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(box);
+  });
   $('#editLogin').addEventListener('click', startEdit);
   $('#editDone').addEventListener('click', endEdit);
   $('#sections').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) openPanel(b.dataset.edit); });
