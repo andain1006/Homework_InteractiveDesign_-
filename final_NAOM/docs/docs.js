@@ -141,7 +141,7 @@ async function render() {
     const vidHTML = (await Promise.all(videos.map(mediaHTML))).join('');
     const slot = editing && !media.length ? `<button type="button" class="slot no-print" data-edit="${esc(s.id)}">＋ 사진·영상 넣기</button>` : '';
     out.push(`
-    <section class="sec tone-${TONES[i % 3]} ${side ? 'has-media' : ''}" id="${esc(s.id)}">
+    <section class="sec tone-${TONES[i % 3]} ${side ? 'has-media' : ''} ${!side && !slot ? 'centered' : ''}" id="${esc(s.id)}">
       <div class="wrap">
         <div class="sec-label">
           <span class="num">${String(i + 1).padStart(2, '0')}</span>

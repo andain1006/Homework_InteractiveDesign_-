@@ -66,6 +66,13 @@ mark { background: linear-gradient(transparent 58%, var(--butter-soft) 58%); col
 .tone-leaf { --tone: var(--leaf); --tone-soft: var(--leaf-soft); }
 .tone-cocoa { --tone: var(--cocoa); --tone-soft: var(--cocoa-soft); }
 
+/* 사진이 없는 섹션 → 글을 가운데로 */
+.sec.centered .sec-label { justify-content: center; }
+.sec.centered .headline { text-align: center; margin-left: auto; margin-right: auto; }
+.sec.centered .text { margin: 0 auto; }
+.sec.centered .text > p { text-align: center; }
+.sec.centered .note { margin-left: auto; margin-right: auto; }
+
 /* 강조 문장 — 가장 크게 */
 .headline { font-family: var(--round); font-weight: 400; font-size: 44px; line-height: 1.32; margin: 0 0 34px; max-width: 820px; letter-spacing: -.5px; }
 
