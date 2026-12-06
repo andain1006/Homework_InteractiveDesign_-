@@ -136,12 +136,12 @@ async function render() {
     const s = content.sections[i];
     const media = s.media || [];
     const images = media.filter(m => m.type !== 'video'), videos = media.filter(m => m.type === 'video');
-    const side = images.length === 1;            // 사진 한 장 → 글 옆
+    const side = images.length > 0;              // 사진이 있으면 → 글 옆에 크게
     const imgHTML = (await Promise.all(images.map(mediaHTML))).join('');
     const vidHTML = (await Promise.all(videos.map(mediaHTML))).join('');
     const slot = editing && !media.length ? `<button type="button" class="slot no-print" data-edit="${esc(s.id)}">＋ 사진·영상 넣기</button>` : '';
     out.push(`
-    <section class="sec tone-${TONES[i % 3]}" id="${esc(s.id)}">
+    <section class="sec tone-${TONES[i % 3]} ${side ? 'has-media' : ''}" id="${esc(s.id)}">
       <div class="wrap">
         <div class="sec-label">
           <span class="num">${String(i + 1).padStart(2, '0')}</span>
@@ -152,10 +152,9 @@ async function render() {
         ${s.gestures ? GESTURES : ''}
         <div class="sec-grid ${side || slot ? 'side' : ''}">
           <div class="text">${renderText(s.body)}</div>
-          ${side ? `<div class="media">${imgHTML}</div>` : slot}
+          ${side ? `<div class="media side-media count-${Math.min(images.length, 3)}">${imgHTML}</div>` : slot}
         </div>
         ${s.diagram ? FLOW : ''}
-        ${!side && imgHTML ? `<div class="media gallery">${imgHTML}</div>` : ''}
         ${vidHTML ? `<div class="media wide">${vidHTML}</div>` : ''}
         ${s.note ? `<p class="note">${inline(s.note)}</p>` : ''}
       </div>
