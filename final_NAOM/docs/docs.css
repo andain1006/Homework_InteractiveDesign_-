@@ -162,7 +162,7 @@ mark { background: linear-gradient(transparent 58%, var(--butter-soft) 58%); col
 .media iframe { width: 100%; aspect-ratio: 16 / 9; border: 2.5px solid var(--line); border-radius: 20px; box-shadow: 4px 5px 0 var(--line); display: block; background: var(--ink); }
 .media figcaption { font-size: 14px; color: var(--soft); margin-top: 12px; line-height: 1.6; }
 .media figcaption b { font-family: var(--round); font-weight: 400; color: var(--ink); font-size: 15px; margin-right: 6px; }
-.media .print-link { display: none; }
+.media .print-link, .print-only { display: none; }
 .slot { width: 100%; min-height: 220px; border: 2.5px dashed rgba(59, 42, 30, .45); border-radius: 20px; background: rgba(255, 253, 248, .7); display: grid; place-items: center; font-family: var(--round); font-size: 17px; color: var(--soft); cursor: pointer; }
 
 /* 끝 */
@@ -227,18 +227,43 @@ textarea.field { resize: vertical; }
 
 /* ---------- PDF로 저장 ---------- */
 @media print {
-  @page { margin: 14mm; }
+  @page { size: A4; margin: 14mm; }
   body { font-size: 12.5px; line-height: 1.7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .no-print, .edit-bar, .edit-link, .panel, .scrim, .toast, .slot, .toc, .foot button { display: none !important; }
-  .hero { padding: 24px 0 30px; }
-  .logo { font-size: 96px; }
-  .sec { padding: 34px 0 30px; break-inside: auto; }
-  .headline { font-size: 26px; margin-bottom: 18px; break-after: avoid; }
-  .text ul li, .text ol li, .pair, .g, figure { break-inside: avoid; }
-  .media.gallery { grid-template-columns: repeat(3, 1fr); }
-  .media video, .media iframe { display: none; }
-  .slider .track { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
-  .media .print-link { display: block; border: 2px dashed var(--line); border-radius: 12px; padding: 12px; font-size: 11px; word-break: break-all; }
-  .sec-grid.side, .sec.has-media .sec-grid.side { grid-template-columns: 1fr 1fr; }
+  .no-print, .edit-bar, .edit-link, .panel, .scrim, .toast, .slot, .toc, .foot, .lightbox, .slider .nav, .slider .count { display: none !important; }
+  .print-only { display: block !important; }
+  .hero-links { display: none !important; }
+  .wrap, .sec.has-media .wrap { max-width: none; padding: 0; }
+
+  /* 첫 장 = 표지 */
+  .hero { padding: 60px 0; border: 0; min-height: 250mm; display: flex; align-items: center; justify-content: center; }
+  .logo { font-size: 120px; }
+  .demo-print { margin: 26px auto 0; max-width: 150mm; text-decoration: none; border: 2.5px solid var(--line); border-radius: 16px; padding: 12px 18px; background: var(--butter-soft); }
+  .demo-print b { display: block; font-family: var(--round); font-weight: 400; font-size: 16px; }
+  .demo-print span { font-size: 11px; word-break: break-all; text-decoration: underline; }
+
+  /* 파트마다 새 페이지에서 시작 */
+  .sec { break-before: page; padding: 0; border: 0; background-image: none !important; background-color: transparent !important; }
+  .sec-label { margin-bottom: 10px; }
+  .num { font-size: 44px; }
+  .headline { font-size: 26px; margin-bottom: 16px; break-after: avoid; }
+  .text > p:first-child { font-size: 14px; }
+  .text ul li, .text ol li, .pair, .g, .flow, .gestures, table, tr, figure, .note, .demo-print { break-inside: avoid; }
+  .text ul li { font-size: 12.5px; padding: 10px 14px 10px 38px; }
+  .text ul li::before { top: 16px; }
+  .gestures { margin-bottom: 20px; }
+  .g, .media img, .media iframe, .text table, .text ol li { box-shadow: none; }
+
+  /* 사진 */
+  .sec-grid.side, .sec.has-media .sec-grid.side { grid-template-columns: 1fr 1fr; gap: 24px; }
   .sec.has-media .text { position: static; }
+  .side-media img { max-height: 120mm; }
+  .slider .track { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; gap: 12px; padding: 0; }
+  .slider .track figure { flex: none; }
+
+  /* 영상 → 누르면 열리는 링크로 */
+  .media video, .media iframe { display: none !important; }
+  .media .print-link { display: block; text-decoration: none; border: 2.5px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--butter-soft); }
+  .media .print-link { font-family: var(--round); font-size: 16px; color: var(--ink); }
+  .media .print-link span { display: block; font-family: 'Pretendard', sans-serif; font-size: 11px; word-break: break-all; text-decoration: underline; margin-top: 2px; }
+  .sec .text a[href^="http"]::after { content: ' (' attr(href) ')'; font-size: 10px; word-break: break-all; }
 }

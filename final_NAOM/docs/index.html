@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="docs.css?v=9">
+  <link rel="stylesheet" href="docs.css?v=10">
 </head>
 <body>
   <!-- 가민 계정으로 로그인했을 때만 보이는 띠 -->
@@ -34,6 +34,8 @@
         <a id="demoLink" class="pill yellow" target="_blank" rel="noopener">체험판 열어 보기 ↗</a>
         <button type="button" id="printBtn" class="pill no-print">PDF로 저장</button>
       </div>
+      <!-- PDF에서만 보이는 체험판 주소 (누르면 열려요) -->
+      <a id="demoPrint" class="print-only demo-print"><b>체험판 열어 보기</b><span id="demoPrintUrl"></span></a>
     </div>
   </header>
 
@@ -85,6 +87,6 @@
   </aside>
   <div id="toast" class="toast" hidden></div>
 
-  <script src="docs.js?v=9"></script>
+  <script src="docs.js?v=10"></script>
 </body>
 </html>

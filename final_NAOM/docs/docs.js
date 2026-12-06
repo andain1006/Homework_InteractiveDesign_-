@@ -130,6 +130,8 @@ async function render() {
   $('#tagline').textContent = content.tagline || '';
   $('#subtitle').textContent = content.subtitle || '';
   $('#demoLink').href = content.demoUrl;
+  $('#demoPrint').href = content.demoUrl;
+  $('#demoPrintUrl').textContent = content.demoUrl;
   $('#toc').innerHTML = content.sections.map((s, i) => `<a href="#${esc(s.id)}"><b>${i + 1}</b>${esc(s.title)}</a>`).join('');
   const out = [];
   for (let i = 0; i < content.sections.length; i++) {
@@ -200,7 +202,7 @@ async function mediaHTML(m) {
   if (m.type === 'video') {
     const emb = videoEmbed(m.src);
     const player = emb ? `<iframe src="${esc(emb)}" allowfullscreen loading="lazy" title="${esc(m.caption || '영상')}"></iframe>` : `<a href="${esc(m.src)}" target="_blank" rel="noopener">▶ 영상 보기</a>`;
-    return `<figure>${player}<div class="print-link">▶ 영상: ${esc(m.src)}</div>${cap}</figure>`;
+    return `<figure>${player}<a class="print-link" href="${esc(m.src)}">▶ 영상 보기<span>${esc(m.src)}</span></a>${cap}</figure>`;
   }
   const src = await mediaSrc(m.src);
   return src ? `<figure><img src="${esc(src)}" alt="${esc(m.caption || '')}" loading="lazy">${cap}</figure>` : '';
