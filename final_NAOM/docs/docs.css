@@ -74,7 +74,8 @@ mark { background: linear-gradient(transparent 58%, var(--butter-soft) 58%); col
 .sec-grid.side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 /* 사진이 있는 섹션은 넓게, 사진 쪽을 더 크게 */
 .sec.has-media .wrap { max-width: 1280px; }
-.sec.has-media .sec-grid.side { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 56px; }
+/* 글 칸과 사진 칸을 반씩 → 사진이 화면 가운데 선을 넘지 않아요 */
+.sec.has-media .sec-grid.side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
 .sec.has-media .text { position: sticky; top: 70px; }
 .side-media { display: grid; gap: 28px; }
 .side-media img { cursor: zoom-in; }
