@@ -79,6 +79,11 @@ mark { background: linear-gradient(transparent 58%, var(--butter-soft) 58%); col
 .sec.has-media .text { position: sticky; top: 70px; }
 .side-media { display: grid; gap: 28px; }
 .side-media img { cursor: zoom-in; }
+/* 사진 칸 = 두 줄 바둑판. 가로 사진은 한 줄을 다 쓰고, 세로로 긴 사진(폰 캡처)은 반 칸씩 두 장 나란히 */
+.side-media { grid-template-columns: 1fr 1fr; align-items: start; column-gap: 22px; }
+.side-media figure { grid-column: 1 / -1; }
+.side-media figure.tall { grid-column: auto; }
+.side-media img { max-height: 78vh; object-fit: contain; }
 /* 크게 보기 */
 .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(40, 28, 20, .88); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; cursor: zoom-out; }
 .lightbox img { max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; border-radius: 14px; border: 2.5px solid var(--line); background: var(--paper); box-shadow: none; }

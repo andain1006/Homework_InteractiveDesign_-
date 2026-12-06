@@ -161,6 +161,11 @@ async function render() {
     </section>`);
   }
   $('#sections').innerHTML = out.join('');
+  // 세로로 긴 사진(폰 캡처 등)은 반 칸 크기로 두 장씩 나란히
+  document.querySelectorAll('.side-media img').forEach(img => {
+    const mark = () => { if (img.naturalHeight > img.naturalWidth * 1.25) img.closest('figure').classList.add('tall'); };
+    img.complete ? mark() : img.addEventListener('load', mark, { once: true });
+  });
 }
 async function mediaHTML(m) {
   const cap = m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : '';
